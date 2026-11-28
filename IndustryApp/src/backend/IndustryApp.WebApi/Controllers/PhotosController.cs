@@ -3,6 +3,7 @@ using IndustryApp.WebApi.Contracts;
 using IndustryApp.WebApi.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace IndustryApp.WebApi.Controllers;
 
@@ -17,8 +18,9 @@ public sealed class PhotosController(IPhotoService photos) : ApiControllerBase
     /// <summary>Multipart gövde sınırı: dosya sınırı servis tarafında Photos:MaxFileSizeMb ile ayrıca uygulanır.</summary>
     private const long MaxRequestBytes = 12L * 1024 * 1024;
 
-    /// <summary>14 · Tek fotoğraf yükler; işlenmiş JPEG geçici anahtarla saklanır.</summary>
+    /// <summary>14 · Tek fotoğraf yükler; işlenmiş JPEG geçici anahtarla saklanır. Kullanıcı başına dakikada RateLimiting:UploadPerMinute.</summary>
     [HttpPost("temporary")]
+    [EnableRateLimiting(RateLimitingExtensions.UploadPolicy)]
     [Authorize(Policy = AuthPolicies.CustomerOnly)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]

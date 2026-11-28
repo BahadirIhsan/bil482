@@ -42,5 +42,10 @@ public sealed class RefreshTokenRepository(AppDbContext db) : IRefreshTokenRepos
         return active.Count;
     }
 
+    public Task<int> DeleteStaleAsync(DateTimeOffset now, DateTimeOffset revokedBefore, CancellationToken ct) =>
+        db.RefreshTokens
+            .Where(t => t.ExpiresAt <= now || (t.RevokedAt != null && t.RevokedAt < revokedBefore))
+            .ExecuteDeleteAsync(ct);
+
     private sealed record StoredRefreshToken(Guid Id, Guid UserId, DateTimeOffset ExpiresAt, DateTimeOffset? RevokedAt) : IStoredRefreshToken;
 }

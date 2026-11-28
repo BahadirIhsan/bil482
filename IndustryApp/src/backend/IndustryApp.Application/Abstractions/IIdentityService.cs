@@ -16,6 +16,9 @@ public interface IIdentityService
     Task<IUserTokenClaims?> GetClaimsAsync(Guid userId, CancellationToken ct);
 
     Task<IUserContact?> GetContactAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>Ad ve telefonu günceller (profil düzenleme, endpoint 8, 9). E-posta değiştirilemez.</summary>
+    Task<Result> UpdateProfileAsync(Guid userId, string fullName, string phone, CancellationToken ct);
 }
 
 public interface ICreateIdentityUserRequest

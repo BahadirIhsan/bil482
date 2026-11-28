@@ -121,6 +121,41 @@ public sealed class MechanicProfile : AuditableEntity<Guid>
         Raise(new MechanicRejectedEvent(Id, RejectionReason, now));
     }
 
+    /// <summary>
+    /// Profil düzenleme (UC-01, endpoint 9). Vergi numarası ve onay durumu değişmez; uzmanlıklar yeni kümeyle
+    /// eşitlenir (çıkanlar silinir, yeniler eklenir). Günlük kapasite en az 1'dir (DB CHECK ile aynı kural).
+    /// </summary>
+    public void UpdateDetails(
+        string workshopName,
+        string city,
+        string district,
+        string address,
+        GeoLocation location,
+        IEnumerable<int> specialtyCategoryIds,
+        short dailyCapacity,
+        DateTimeOffset now)
+    {
+        var specialties = specialtyCategoryIds.Distinct().ToList();
+        if (specialties.Count == 0)
+            throw new DomainException(ErrorCodes.MechanicSpecialtyRequired, "En az bir uzmanlık seçilmelidir.");
+        if (dailyCapacity < 1)
+            throw new DomainException(ErrorCodes.ValidationFailed, "Günlük kapasite en az 1 olmalıdır.");
+
+        WorkshopName = workshopName.Trim();
+        City = city.Trim();
+        District = district.Trim();
+        Address = address.Trim();
+        Latitude = location.Latitude;
+        Longitude = location.Longitude;
+        DailyCapacity = dailyCapacity;
+
+        _specialties.RemoveAll(s => !specialties.Contains(s.DamageCategoryId));
+        _specialties.AddRange(specialties
+            .Where(id => _specialties.All(s => s.DamageCategoryId != id))
+            .Select(id => new MechanicSpecialty(Id, id)));
+        Touch(now);
+    }
+
     public void SetAvailability(bool isAvailable, DateTimeOffset now)
     {
         IsAvailable = isAvailable;

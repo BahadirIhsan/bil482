@@ -19,6 +19,7 @@ public static class OptionsExtensions
         services.AddValidated<EmailOptions>(configuration, EmailOptions.SectionName);
         services.AddValidated<ResilienceOptions>(configuration, ResilienceOptions.SectionName);
         services.AddValidated<JwtOptions>(configuration, JwtOptions.SectionName);
+        services.AddValidated<MaintenanceOptions>(configuration, MaintenanceOptions.SectionName);
         return services;
     }
 

@@ -18,6 +18,11 @@ public static class Errors
         public static readonly Error AccountLocked = Error.Unauthorized(ErrorCodes.AccountLocked, "Çok fazla hatalı deneme yapıldı. Lütfen 15 dakika sonra tekrar deneyin.");
     }
 
+    public static class Accounts
+    {
+        public static readonly Error ProfileNotFound = Error.NotFound(ErrorCodes.ProfileNotFound, "Bu rol için profil bulunamadı.");
+    }
+
     public static class Reports
     {
         public static readonly Error NotFound = Error.NotFound(ErrorCodes.ReportNotFound, "Rapor bulunamadı.");

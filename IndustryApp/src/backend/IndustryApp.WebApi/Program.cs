@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using IndustryApp.Application;
 using IndustryApp.Application.Abstractions;
 using IndustryApp.Infrastructure;
+using IndustryApp.Infrastructure.Logging;
 using IndustryApp.WebApi.Extensions;
 using IndustryApp.WebApi.Filters;
 using IndustryApp.WebApi.Middleware;
@@ -19,13 +20,15 @@ try
     builder.Host.UseSerilog((context, services, logger) => logger
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services)
-        .Enrich.FromLogContext());
+        .Enrich.FromLogContext()
+        .Enrich.With<PhoneMaskingEnricher>());
 
     builder.Services.AddAppOptions(builder.Configuration);
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddApiAuthentication(builder.Configuration);
     builder.Services.AddApiRateLimiting(builder.Configuration);
+    builder.Services.AddApiSecurity(builder.Configuration);
 
     // REST ve SignalR yanıtları camelCase'e sabitlenir; enum'lar metin olarak döner (T-14.5).
     builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>()).AddJsonOptions(options =>
@@ -46,7 +49,9 @@ try
 
     var app = builder.Build();
 
+    app.UseForwardedHeaders();
     app.UseMiddleware<CorrelationIdMiddleware>();
+    app.UseSecurityHeaders();
     app.UseExceptionHandler();
     app.UseStatusCodePages();
     app.UseSerilogRequestLogging();
@@ -57,6 +62,7 @@ try
         app.UseSwaggerUI();
     }
 
+    app.UseCors(SecurityExtensions.CorsPolicy);
     app.UseAuthentication();
     app.UseRateLimiter();
     app.UseAuthorization();

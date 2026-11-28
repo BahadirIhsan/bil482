@@ -43,5 +43,13 @@ public sealed class TestIdentityService : IIdentityService
     public Task<IUserTokenClaims?> GetClaimsAsync(Guid userId, CancellationToken ct) =>
         throw new NotSupportedException();
 
+    public Task<Result> UpdateProfileAsync(Guid userId, string fullName, string phone, CancellationToken ct)
+    {
+        if (!_contacts.TryGetValue(userId, out var current))
+            return Task.FromResult(Result.Failure(Errors.Auth.TokenExpired));
+        _contacts[userId] = new Contact(userId, fullName, phone, current.Email);
+        return Task.FromResult(Result.Success());
+    }
+
     private sealed record Contact(Guid UserId, string FullName, string Phone, string Email) : IUserContact;
 }

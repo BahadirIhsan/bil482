@@ -78,6 +78,18 @@ public sealed class IdentityService(
             .Select(u => new UserContact(u.Id, u.FullName, u.PhoneNumber ?? "", u.Email ?? ""))
             .FirstOrDefaultAsync(ct);
 
+    public async Task<Result> UpdateProfileAsync(Guid userId, string fullName, string phone, CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is not { IsActive: true })
+            return Errors.Auth.TokenExpired;
+
+        user.FullName = fullName.Trim();
+        user.PhoneNumber = phone.Trim();
+        var updated = await users.UpdateAsync(user);
+        return updated.Succeeded ? Result.Success() : ToError(updated);
+    }
+
     private async Task<IUserTokenClaims> ClaimsOfAsync(ApplicationUser user, CancellationToken ct)
     {
         var roles = (await users.GetRolesAsync(user)).ToList();

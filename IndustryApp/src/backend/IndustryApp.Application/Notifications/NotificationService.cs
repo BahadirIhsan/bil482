@@ -10,13 +10,15 @@ namespace IndustryApp.Application.Notifications;
 
 /// <summary>
 /// T-9.3 bildirim hattı: 1) notifications kaydı (kullanıcı çevrimdışıyken de kaybolmaz), 2) notification.created
-/// anlık yayını, 3) istenen ek kanallar, 4) her kanalın sonucu notification_deliveries'e. E-posta kanalı v0.3'te
-/// gelir; o zamana kadar istenirse Skipped yazılır. Telefon ve e-posta asla loglanmaz.
+/// anlık yayını, 3) istenen ek kanallar (e-posta, SMS; PAT-03.5 adaptörleri), 4) her kanalın sonucu
+/// notification_deliveries'e (Sent, Failed, CircuitOpen, Skipped). Uygulama içi bildirim her zaman ek kanallardan önce
+/// gider; e-posta sağlayıcısı çökse de kullanıcı pop-up'ı bekletmez (FR-03.5). Telefon ve e-posta asla loglanmaz.
 /// </summary>
 public sealed class NotificationService(
     INotificationRepository notifications,
     IRealtimePublisher realtime,
     IEnumerable<INotificationChannel> channels,
+    IIdentityService identity,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     IDateTimeProvider clock,
@@ -55,7 +57,11 @@ public sealed class NotificationService(
         await notifications.AddDeliveryAsync(
             NotificationDelivery.Create(notification.Id, NotificationChannelType.InApp, inApp, 1, inAppError, now), ct);
 
-        foreach (var channelType in request.Channels.Where(c => c != NotificationChannelType.InApp).Distinct())
+        var extraChannels = request.Channels.Where(c => c != NotificationChannelType.InApp).Distinct().ToList();
+        var contact = extraChannels.Count > 0 ? await identity.GetContactAsync(request.UserId, ct) : null;
+        var message = new Message(notification, contact?.Email, contact?.Phone, LinkFor(request.Type, request.Payload));
+
+        foreach (var channelType in extraChannels)
         {
             var channel = channels.FirstOrDefault(c => c.Channel == channelType);
             if (channel is null)
@@ -65,9 +71,9 @@ public sealed class NotificationService(
                 continue;
             }
 
-            var result = await channel.SendAsync(new Message(notification, null), ct);
+            var (status, attempts, error) = await SendSafelyAsync(channel, message, ct);
             await notifications.AddDeliveryAsync(
-                NotificationDelivery.Create(notification.Id, channelType, result.Status, result.AttemptCount, result.Error, now), ct);
+                NotificationDelivery.Create(notification.Id, channelType, status, attempts, error, now), ct);
         }
 
         await unitOfWork.SaveChangesAsync(ct);
@@ -98,9 +104,41 @@ public sealed class NotificationService(
         return Result.Success();
     }
 
+    /// <summary>
+    /// Kanal adaptörü normalde sonucu döner (dayanıklılık katmanı hataları yakalar); yine de bir adaptör istisna atarsa
+    /// diğer kanallar ve teslim kayıtları etkilenmez.
+    /// </summary>
+    private async Task<(NotificationDeliveryStatus Status, int Attempts, string? Error)> SendSafelyAsync(
+        INotificationChannel channel, INotificationMessage message, CancellationToken ct)
+    {
+        try
+        {
+            var result = await channel.SendAsync(message, ct);
+            return (result.Status, result.AttemptCount, result.Error);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "{Channel} kanalı {Type} bildirimini gönderemedi ({NotificationId})", channel.Channel, message.Type, message.NotificationId);
+            return (NotificationDeliveryStatus.Failed, 1, ex.Message);
+        }
+    }
+
+    /// <summary>E-postadaki "Uygulamada aç" bağlantısının uygulama içi yolu; frontend notificationLink.ts ile aynı kurallar.</summary>
+    private static string LinkFor(string type, object? payload)
+    {
+        var reportId = payload?.GetType().GetProperty("reportId")?.GetValue(payload) as Guid?;
+        return type switch
+        {
+            NotificationType.NewJob when reportId is not null => $"/mechanic/jobs/{reportId}",
+            NotificationType.MechanicApproved => "/mechanic",
+            NotificationType.MechanicRejected => "/mechanic/pending",
+            _ => "/notifications"
+        };
+    }
+
     private sealed record Paging(int Page, int PageSize) : IPagedQuery;
 
-    private sealed record Message(Notification Source, string? RecipientEmail) : INotificationMessage
+    private sealed record Message(Notification Source, string? RecipientEmail, string? RecipientPhone, string? Link) : INotificationMessage
     {
         public Guid NotificationId => Source.Id;
 
@@ -111,9 +149,5 @@ public sealed class NotificationService(
         public string Title => Source.Title;
 
         public string Body => Source.Body;
-
-        public string? Link => null;
-
-        public string? RecipientPhone => null;
     }
 }

@@ -22,14 +22,20 @@ public sealed record AuthUserResponse(
     IReadOnlyCollection<string> Roles,
     string? MechanicStatus);
 
-/// <summary>GET /api/account/me (endpoint 6).</summary>
+/// <summary>
+/// GET /api/account/me (endpoint 6). v1.0'da rolün profil alanları ve sözleşme onay geçmişi eklendi; müşteri için
+/// Mechanic, usta için Customer null döner.
+/// </summary>
 public sealed record MeResponse(
     Guid Id,
     string FullName,
     string Email,
     string Phone,
     IReadOnlyCollection<string> Roles,
-    string? MechanicStatus);
+    string? MechanicStatus,
+    CustomerProfileResponse? Customer = null,
+    MechanicProfileResponse? Mechanic = null,
+    IReadOnlyList<ConsentResponse>? Consents = null);
 
 /// <summary>IUserTokenClaims'in Application içindeki taşıyıcısı.</summary>
 public sealed record UserTokenClaims(

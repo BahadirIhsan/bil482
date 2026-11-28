@@ -10,6 +10,7 @@ import {
   IconButton,
   List,
   ListItemButton,
+  ListItemIcon,
   ListItemText,
   Menu,
   MenuItem,
@@ -19,6 +20,7 @@ import {
 } from '@mui/material'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import MenuIcon from '@mui/icons-material/Menu'
+import type { SvgIconComponent } from '@mui/icons-material'
 import { useAuth } from '../../shared/auth'
 import { NotificationBell } from '../../modules/notifications/components/NotificationBell'
 
@@ -27,6 +29,7 @@ export interface MenuLink {
   label: string
   /** true ise yalnızca tam yol eşleşmesinde aktif görünür. */
   end?: boolean
+  icon?: SvgIconComponent
 }
 
 interface AppShellProps {
@@ -38,7 +41,7 @@ interface AppShellProps {
 
 /**
  * Giriş yapmış kullanıcı layout'larının ortak iskeleti: üst çubuk, rol menüsü, bildirim zili ve hesap menüsü.
- * Menüler bu sürümde layout'ta sabittir; v0.4'te /api/account/dashboard'dan (Abstract Factory) gelir.
+ * Menü öğeleri /api/account/dashboard'dan (Abstract Factory, PAT-01.2) gelir; layout yalnızca çizer.
  */
 export function AppShell({ area, menu, children }: AppShellProps) {
   const { user, logout } = useAuth()
@@ -96,6 +99,11 @@ export function AppShell({ area, menu, children }: AppShellProps) {
         <List sx={{ width: 260 }}>
           {menu.map((item) => (
             <ListItemButton key={item.to} component={NavLink} to={item.to} end={item.end} onClick={() => setDrawerOpen(false)}>
+              {item.icon && (
+                <ListItemIcon>
+                  <item.icon />
+                </ListItemIcon>
+              )}
               <ListItemText primary={item.label} />
             </ListItemButton>
           ))}

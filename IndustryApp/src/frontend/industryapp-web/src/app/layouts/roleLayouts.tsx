@@ -1,35 +1,37 @@
 import { primaryRole, useAuth } from '../../shared/auth'
+import { useDashboard } from '../../modules/account/controller/useDashboard'
+import { toMenuLinks } from '../../modules/account/model/menuRegistry'
 import { AppShell, type MenuLink } from './AppShell'
 
-// Rol menüleri bu sürümde sabittir (rehber 2.4); v0.4'te backend'deki Abstract Factory'den (PAT-01.2) gelir.
-const customerMenu: MenuLink[] = [
-  { to: '/customer', label: 'Panelim', end: true },
-  { to: '/customer/reports', label: 'Raporlarım', end: true },
-  { to: '/customer/reports/new', label: 'Yeni rapor' },
-]
+/**
+ * Rol menüleri backend'deki Abstract Factory'den (PAT-01.2, GET /api/account/dashboard) gelir; menuRegistry.ts her
+ * anahtarı ikon ve route'a eşler, bilinmeyen anahtar gösterilmez. Profil ve bildirimler hesap menüsünde de vardır;
+ * üst çubukta yalnızca rolün iş ekranları gösterilir.
+ */
+const topBarHidden = /\.(notifications|profile)$/
 
-const mechanicMenu: MenuLink[] = [
-  { to: '/mechanic', label: 'Panelim', end: true },
-  { to: '/mechanic/jobs', label: 'İşler' },
-  { to: '/mechanic/offers', label: 'Tekliflerim' },
-]
+function useRoleMenu(enabled = true): MenuLink[] {
+  const dashboard = useDashboard(enabled)
+  return toMenuLinks(dashboard.data?.menu ?? []).filter((item) => !topBarHidden.test(item.key))
+}
 
+// Onay bekleyen usta yalnızca durum ekranını görür; panel uçları ona henüz açık değildir.
 const pendingMechanicMenu: MenuLink[] = [{ to: '/mechanic/pending', label: 'Hesap durumu' }]
 
-const adminMenu: MenuLink[] = [
-  { to: '/admin', label: 'Panel', end: true },
-  { to: '/admin/mechanics', label: 'Usta onayları' },
-  { to: '/admin/categories', label: 'Kategoriler' },
-]
-
-export const CustomerLayout = () => <AppShell area="Müşteri" menu={customerMenu} />
+export function CustomerLayout() {
+  return <AppShell area="Müşteri" menu={useRoleMenu()} />
+}
 
 export function MechanicLayout() {
   const { user } = useAuth()
-  return <AppShell area="Usta" menu={user?.mechanicStatus === 'Approved' ? mechanicMenu : pendingMechanicMenu} />
+  const approved = user?.mechanicStatus === 'Approved'
+  const menu = useRoleMenu(approved)
+  return <AppShell area="Usta" menu={approved ? menu : pendingMechanicMenu} />
 }
 
-export const AdminLayout = () => <AppShell area="Yönetim" menu={adminMenu} />
+export function AdminLayout() {
+  return <AppShell area="Yönetim" menu={useRoleMenu()} />
+}
 
 /** Rol bağımsız sayfalar (profil, bildirimler, eşleşme) kullanıcının kendi rol layout'unda açılır. */
 export function RoleLayout() {

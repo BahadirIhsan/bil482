@@ -23,4 +23,7 @@ public sealed class EmailOptions
 
     [Required]
     public string FromName { get; init; } = default!;
+
+    /// <summary>E-postadaki "Uygulamada aç" bağlantısının kökü (ör. https://industryapp.com); boşsa göreli yol yazılır.</summary>
+    public string? AppBaseUrl { get; init; }
 }

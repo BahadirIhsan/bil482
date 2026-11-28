@@ -8,8 +8,8 @@ namespace IndustryApp.IntegrationTests.Infrastructure;
 public sealed record Uc04Scenario(Guid CustomerId, Guid ReportId, IReadOnlyList<Guid> MechanicIds, IReadOnlyList<Guid> OfferIds);
 
 /// <summary>
-/// Test verisini doğrudan SQL ile yazar (UC-02 ve UC-03 ekranları henüz yok; yerel betik
-/// database/dev/uc04-dev-data.sql ile aynı şekil). Her çağrı yeni kimliklerle bağımsız bir senaryo üretir.
+/// UC-04 testlerinin ön koşulunu (eşleşmiş ustalar, Pending teklifler) doğrudan SQL ile yazar; böylece seçim ve iletişim
+/// testleri UC-02/UC-03 akışından bağımsız kalır. Her çağrı yeni kimliklerle bağımsız bir senaryo üretir.
 /// </summary>
 public static class Uc04TestData
 {

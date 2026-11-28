@@ -4,6 +4,7 @@ using IndustryApp.Application.Common.Options;
 using IndustryApp.Infrastructure.BackgroundJobs;
 using IndustryApp.Infrastructure.Events;
 using IndustryApp.Infrastructure.Imaging;
+using IndustryApp.Infrastructure.Notifications;
 using IndustryApp.Infrastructure.Identity;
 using IndustryApp.Infrastructure.Persistence;
 using IndustryApp.Infrastructure.Persistence.Repositories;
@@ -12,6 +13,7 @@ using IndustryApp.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace IndustryApp.Infrastructure;
@@ -48,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IUserConsentRepository, UserConsentRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IDashboardReadRepository, DashboardReadRepository>();
 
         // Kimlik (UC-01, K-11): Identity çekirdeği yalnızca IdentityService içinden kullanılır.
         services.AddIdentityCore<ApplicationUser>(o =>
@@ -69,7 +72,13 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddSingleton<ITokenService, JwtTokenService>();
 
-        // Singleton'lar DI ile tek örnek; statik Instance alanı yok (PAT-X.2).
+        // [ALL][PAT-X.2] Singleton (DI container)
+        // Niyet   : Saat, olay kuyruğu, dosya deposu, görsel hattı ve dayanıklılık hattından uygulama boyunca tek örnek.
+        // Neden   : Klasik statik Instance alanı test edilemez ve gizli bağımlılık yaratır; devre kesici ve olay kuyruğu
+        //           her istekte yeniden oluşturulursa durumları (açık devre, bekleyen olaylar) kaybolur.
+        // Kazanım : Tek örnek ömrünü DI belirler; testler aynı arayüzün sahte sürümünü verir.
+        // Metrik  : Kodda statik Instance alanı 0; devre durumu çağrılar arasında korunur
+        //           (ResilientChannel_OpensCircuitAfterFailures, TC-03.5.1).
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddSingleton<InProcessEventDispatcher>();
         services.AddSingleton<IEventDispatcher>(sp => sp.GetRequiredService<InProcessEventDispatcher>());
@@ -84,8 +93,18 @@ public static class DependencyInjection
                 new CompressionProcessor(
                     new ResizeProcessor(new SkiaImageProcessor(), sp.GetRequiredService<IOptions<PhotosOptions>>()),
                     sp.GetRequiredService<IOptions<PhotosOptions>>())));
+        // UC-03: bildirim kanalları (Adapter, PAT-03.5). E-posta kanalı Retry + Circuit Breaker + Timeout ile sarılır
+        // (PAT-03.6). Pipeline ve sarmalayıcı singleton'dır: devre durumu kanal başına tek olmalıdır (PAT-X.2).
+        services.AddSingleton<SmtpEmailChannel>();
+        services.AddSingleton<INotificationChannel>(sp => new ResilientNotificationChannel(
+            sp.GetRequiredService<SmtpEmailChannel>(),
+            ResiliencePipelines.CreateEmail(sp.GetRequiredService<IOptions<ResilienceOptions>>().Value.Email),
+            sp.GetRequiredService<ILogger<ResilientNotificationChannel>>()));
+        services.AddSingleton<INotificationChannel, LoggingSmsChannel>();
+
         services.AddHostedService<ReportExpirationJob>();
         services.AddHostedService<TemporaryUploadCleanupJob>();
+        services.AddHostedService<RefreshTokenCleanupJob>();
 
         return services;
     }

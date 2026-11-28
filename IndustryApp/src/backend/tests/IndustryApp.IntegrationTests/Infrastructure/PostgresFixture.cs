@@ -46,7 +46,25 @@ public sealed class PostgresFixture : IAsyncLifetime
                 ["Photos:MaxWidthPx"] = "1920",
                 ["Photos:JpegQuality"] = "80",
                 ["Storage:RootPath"] = StorageRoot,
-                ["Catalog:CacheMinutes"] = "10"
+                ["Catalog:CacheMinutes"] = "10",
+                // UC-03 eşleştirme ve bildirim kanalları (appsettings.json ile aynı varsayılanlar).
+                ["Matching:Strategy"] = "CITY",
+                ["Matching:DefaultRadiusKm"] = "15",
+                ["Matching:MaxMechanicsPerReport"] = "20",
+                ["Matching:Filters:0"] = "ApprovedAndActive",
+                ["Matching:Filters:1"] = "Specialty",
+                ["Matching:Filters:2"] = "Availability",
+                ["Matching:Filters:3"] = "DailyCapacity",
+                ["Email:Host"] = "localhost",
+                ["Email:Port"] = "1025",
+                ["Email:FromAddress"] = "test@industryapp.local",
+                ["Email:FromName"] = "IndustryApp Test",
+                ["Resilience:Email:RetryCount"] = "0",
+                ["Resilience:Email:BreakDurationSeconds"] = "60",
+                ["Resilience:Email:FailureRatio"] = "0.5",
+                ["Resilience:Email:SamplingSeconds"] = "30",
+                ["Resilience:Email:MinimumThroughput"] = "5",
+                ["Resilience:Email:TimeoutSeconds"] = "2"
             })
             .Build();
 
@@ -57,6 +75,9 @@ public sealed class PostgresFixture : IAsyncLifetime
         services.AddOptions<PhotosOptions>().Bind(configuration.GetSection(PhotosOptions.SectionName));
         services.AddOptions<StorageOptions>().Bind(configuration.GetSection(StorageOptions.SectionName));
         services.AddOptions<CatalogOptions>().Bind(configuration.GetSection(CatalogOptions.SectionName));
+        services.AddOptions<MatchingOptions>().Bind(configuration.GetSection(MatchingOptions.SectionName));
+        services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.SectionName));
+        services.AddOptions<ResilienceOptions>().Bind(configuration.GetSection(ResilienceOptions.SectionName));
         services.AddApplication();
         services.AddInfrastructure(configuration);
         services.AddScoped<TestCurrentUser>();

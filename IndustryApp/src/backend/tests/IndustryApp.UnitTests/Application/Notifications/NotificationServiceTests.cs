@@ -18,6 +18,7 @@ public sealed class NotificationServiceTests
     private readonly ServiceTestContext _ctx = new();
     private readonly INotificationRepository _repository = Substitute.For<INotificationRepository>();
     private readonly IRealtimePublisher _realtime = Substitute.For<IRealtimePublisher>();
+    private readonly IIdentityService _identity = Substitute.For<IIdentityService>();
     private readonly List<Notification> _saved = new();
     private readonly List<NotificationDelivery> _deliveries = new();
     private readonly NotificationService _service;
@@ -29,7 +30,7 @@ public sealed class NotificationServiceTests
         _repository.When(r => r.AddDeliveryAsync(Arg.Any<NotificationDelivery>(), Arg.Any<CancellationToken>()))
             .Do(call => _deliveries.Add(call.Arg<NotificationDelivery>()));
         _service = new NotificationService(
-            _repository, _realtime, [], _ctx.UnitOfWork, _ctx.CurrentUser, _ctx.Clock, NullLogger<NotificationService>.Instance);
+            _repository, _realtime, [], _identity, _ctx.UnitOfWork, _ctx.CurrentUser, _ctx.Clock, NullLogger<NotificationService>.Instance);
     }
 
     [Fact]
@@ -71,6 +72,55 @@ public sealed class NotificationServiceTests
             CancellationToken.None);
 
         _deliveries.Should().Contain(d => d.Channel == NotificationChannelType.Email && d.Status == NotificationDeliveryStatus.Skipped);
+    }
+
+    /// <summary>TC-03.2.1 · Uygulama içi ve e-posta kanalının her biri için ayrı teslim kaydı; e-posta adresi kimlikten okunur.</summary>
+    [Fact]
+    public async Task NotifyAsync_InAppAndEmail_RecordsEachDelivery()
+    {
+        var userId = Guid.NewGuid();
+        var contact = Substitute.For<IUserContact>();
+        contact.Email.Returns("usta@test.local");
+        contact.Phone.Returns("05321234567");
+        _identity.GetContactAsync(userId, Arg.Any<CancellationToken>()).Returns(contact);
+
+        INotificationMessage? sent = null;
+        var email = Substitute.For<INotificationChannel>();
+        email.Channel.Returns(NotificationChannelType.Email);
+        var result = Substitute.For<IDeliveryResult>();
+        result.Status.Returns(NotificationDeliveryStatus.Sent);
+        result.AttemptCount.Returns(2);
+        email.SendAsync(Arg.Do<INotificationMessage>(m => sent = m), Arg.Any<CancellationToken>()).Returns(result);
+        var service = new NotificationService(
+            _repository, _realtime, [email], _identity, _ctx.UnitOfWork, _ctx.CurrentUser, _ctx.Clock, NullLogger<NotificationService>.Instance);
+        var reportId = Guid.NewGuid();
+
+        await service.NotifyAsync(
+            new NotifyRequest(userId, NotificationType.NewJob, "Yeni iş", "Metin", new { reportId }, [NotificationChannelType.Email]),
+            CancellationToken.None);
+
+        _deliveries.Should().HaveCount(2);
+        _deliveries.Should().ContainSingle(d => d.Channel == NotificationChannelType.InApp && d.Status == NotificationDeliveryStatus.Sent);
+        _deliveries.Should().ContainSingle(d => d.Channel == NotificationChannelType.Email && d.Status == NotificationDeliveryStatus.Sent && d.AttemptCount == 2);
+        sent!.RecipientEmail.Should().Be("usta@test.local");
+        sent.Link.Should().Be($"/mechanic/jobs/{reportId}");
+    }
+
+    [Fact]
+    public async Task Notify_ChannelThrows_RecordsFailedAndKeepsInApp()
+    {
+        var email = Substitute.For<INotificationChannel>();
+        email.Channel.Returns(NotificationChannelType.Email);
+        email.SendAsync(default!, default).ThrowsAsyncForAnyArgs(new InvalidOperationException("smtp yok"));
+        var service = new NotificationService(
+            _repository, _realtime, [email], _identity, _ctx.UnitOfWork, _ctx.CurrentUser, _ctx.Clock, NullLogger<NotificationService>.Instance);
+
+        await service.NotifyAsync(
+            new NotifyRequest(Guid.NewGuid(), NotificationType.MechanicApproved, "B", "M", null, [NotificationChannelType.Email]),
+            CancellationToken.None);
+
+        _deliveries.Should().Contain(d => d.Channel == NotificationChannelType.InApp && d.Status == NotificationDeliveryStatus.Sent);
+        _deliveries.Should().Contain(d => d.Channel == NotificationChannelType.Email && d.Status == NotificationDeliveryStatus.Failed);
     }
 
     [Fact]

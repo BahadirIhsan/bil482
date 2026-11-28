@@ -12,6 +12,9 @@ public interface IRefreshTokenRepository
 
     /// <summary>Kullanıcının tüm aktif token'larını kapatır (çalıntı token belirtisi). Kapatılan sayıyı döner.</summary>
     Task<int> RevokeAllActiveAsync(Guid userId, DateTimeOffset now, CancellationToken ct);
+
+    /// <summary>Süresi dolmuş veya revokedBefore'dan önce iptal edilmiş token'ları siler (bakım işi). Silinen sayıyı döner.</summary>
+    Task<int> DeleteStaleAsync(DateTimeOffset now, DateTimeOffset revokedBefore, CancellationToken ct);
 }
 
 /// <summary>Kayıtlı refresh token'ın okunan alanları.</summary>

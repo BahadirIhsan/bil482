@@ -1,19 +1,31 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { errorText } from '../../selection/model/errorText'
 import { useSetAvailability } from '../controller/useMechanicJobs'
+import { useMe } from '../../account/controller/useProfile'
+import { accountKeys } from '../../account/model/types'
 
 /**
  * Müsaitlik (endpoint 10). Müsait olmayan usta yeni eşleştirmelere girmez; verdiği teklifler ve kazandığı işler etkilenmez.
- * Güncel değer hesap uçlarında henüz dönmediği için seçim kaydedildikten sonra gösterilir.
+ * Güncel değer GET /api/account/me yanıtındaki mechanic.isAvailable'dan okunur; kayıttan sonra me ve panel yenilenir.
  */
 export function AvailabilityToggle() {
   const setAvailability = useSetAvailability()
-  const [value, setValue] = useState<boolean | null>(null)
+  const queryClient = useQueryClient()
+  const me = useMe()
+  const [chosen, setChosen] = useState<boolean | null>(null)
+  const value = chosen ?? me.data?.mechanic?.isAvailable ?? null
 
   const change = (next: boolean | null) => {
     if (next === null || next === value) return
-    setAvailability.mutate(next, { onSuccess: () => setValue(next) })
+    setAvailability.mutate(next, {
+      onSuccess: () => {
+        setChosen(next)
+        void queryClient.invalidateQueries({ queryKey: accountKeys.me })
+        void queryClient.invalidateQueries({ queryKey: accountKeys.dashboard })
+      },
+    })
   }
 
   return (

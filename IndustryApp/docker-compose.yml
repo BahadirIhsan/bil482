@@ -31,6 +31,7 @@ services:
       Email__Host: ${SMTP_HOST:-}
       Email__User: ${SMTP_USER:-}
       Email__Password: ${SMTP_PASSWORD:-}
+      Email__AppBaseUrl: https://${DOMAIN:-localhost}
       Cors__AllowedOrigins__0: https://${DOMAIN:-localhost}
     volumes: [uploads:/data/uploads]
 
@@ -45,6 +46,13 @@ services:
       DOMAIN: ${DOMAIN:-localhost}
     ports: ["80:80", "443:443", "443:443/udp"]
     volumes: [caddy_data:/data]
+
+  # Yalnızca yerel geliştirme: test SMTP sunucusu (SDD 15.1). `docker compose --profile dev up -d db mailpit`
+  # Gönderilen e-postalar http://localhost:8025 adresinde görünür. Üretimde bu servis başlatılmaz.
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: [dev]
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
 
 volumes:
   pgdata:

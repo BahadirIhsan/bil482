@@ -1,13 +1,14 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireRole } from '../shared/auth'
-import { ComingSoon } from '../shared/ui/ComingSoon'
 import { CustomerDashboardView } from '../modules/account/views/CustomerDashboardView'
+import { MechanicDashboardView } from '../modules/account/views/MechanicDashboardView'
 import { MechanicPendingApprovalView } from '../modules/account/views/MechanicPendingApprovalView'
 import { ProfileView } from '../modules/account/views/ProfileView'
 import { LoginView } from '../modules/auth/views/LoginView'
 import { RegisterCustomerView } from '../modules/auth/views/RegisterCustomerView'
 import { RegisterMechanicView } from '../modules/auth/views/RegisterMechanicView'
 import { RegisterRoleSelectView } from '../modules/auth/views/RegisterRoleSelectView'
+import { AdminDashboardView } from '../modules/admin/views/AdminDashboardView'
 import { CategoryAdminView } from '../modules/admin/views/CategoryAdminView'
 import { MechanicApprovalsView } from '../modules/admin/views/MechanicApprovalsView'
 import { MatchView } from '../modules/contacts/views/MatchView'
@@ -24,8 +25,8 @@ import { PublicLayout } from './layouts/PublicLayout'
 import { HomeRedirect } from './HomeRedirect'
 
 /**
- * T-14.3 route'ları. Usta iş ekranları (15–17) ve yönetim ekranları (19, 20) UC-03 / YA-01 ile eklendi; panel
- * ekranları hangi sürümde geleceğini söyleyen yer tutucudur.
+ * T-14.3 route'ları: SDD bölüm 10'daki 20 ekranın tamamı (v1.0). Panel ekranları (9, 13, 18) rol fabrikasından
+ * (Abstract Factory, PAT-01.2) gelen özetleri çizer.
  */
 export const router = createBrowserRouter([
   { path: '/', element: <HomeRedirect /> },
@@ -79,7 +80,7 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { path: '/mechanic', element: <ComingSoon title="Usta paneli" release="v0.4" /> },
+      { path: '/mechanic', element: <MechanicDashboardView /> },
       { path: '/mechanic/jobs', element: <JobsView /> },
       { path: '/mechanic/jobs/:reportId', element: <JobDetailView /> },
       { path: '/mechanic/offers', element: <MyOffersView /> },
@@ -92,7 +93,7 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { path: '/admin', element: <ComingSoon title="Yönetim paneli" release="v0.4" /> },
+      { path: '/admin', element: <AdminDashboardView /> },
       { path: '/admin/mechanics', element: <MechanicApprovalsView /> },
       { path: '/admin/categories', element: <CategoryAdminView /> },
     ],

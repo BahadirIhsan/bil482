@@ -28,6 +28,7 @@ public static class ErrorCodes
     public const string InvalidSpecialty = "INVALID_SPECIALTY";
     public const string AccountLocked = "ACCOUNT_LOCKED";
     public const string MechanicNotFound = "MECHANIC_NOT_FOUND";
+    public const string ProfileNotFound = "PROFILE_NOT_FOUND";
 
     // Katalog
     public const string CategoryMaxDepth = "CATEGORY_MAX_DEPTH";

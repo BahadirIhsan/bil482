@@ -4,7 +4,11 @@ using IndustryApp.Application.Accounts;
 using IndustryApp.Application.Accounts.Factories;
 using IndustryApp.Application.Admin;
 using IndustryApp.Application.Catalog;
+using IndustryApp.Application.Common.Options;
 using IndustryApp.Application.Contacts;
+using IndustryApp.Application.Matching;
+using IndustryApp.Application.Matching.Filters;
+using IndustryApp.Application.Matching.Strategies;
 using IndustryApp.Application.Notifications;
 using IndustryApp.Application.Offers;
 using IndustryApp.Application.Offers.Commands;
@@ -14,6 +18,7 @@ using IndustryApp.Application.Reports.Expiration;
 using IndustryApp.Application.Reports.Photos;
 using IndustryApp.Application.Selection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace IndustryApp.Application;
 
@@ -47,6 +52,19 @@ public static class DependencyInjection
         // UC-03: ustanın iş listesi, iş detayı ve müsaitlik (endpoint 10, 21, 22).
         services.AddScoped<IMechanicJobService, MechanicJobService>();
 
+        // UC-03: otomatik eşleştirme. Strateji (PAT-03.2) Matching:Strategy ile, filtre sırası (PAT-03.3) Matching:Filters
+        // ile seçilir; yeni strateji veya filtre = yeni sınıf + bir kayıt satırı. Ayar açılışta doğrulanır.
+        services.AddScoped<IMatchingStrategy, CityMatchingStrategy>();
+        services.AddScoped<IMatchingStrategy, RadiusMatchingStrategy>();
+        services.AddScoped<IMatchingStrategyResolver, MatchingStrategyResolver>();
+        services.AddScoped<IMechanicFilter, ApprovedAndActiveFilter>();
+        services.AddScoped<IMechanicFilter, SpecialtyFilter>();
+        services.AddScoped<IMechanicFilter, AvailabilityFilter>();
+        services.AddScoped<IMechanicFilter, DailyCapacityFilter>();
+        services.AddScoped<IMechanicFilterChainBuilder, MechanicFilterChainBuilder>();
+        services.AddScoped<IMatchingService, MatchingService>();
+        services.AddSingleton<IValidateOptions<MatchingOptions>, MatchingOptionsValidator>();
+
         // YA-01: usta onayı ve hasar kategorisi yönetimi (endpoint 37–41).
         services.AddScoped<IMechanicApprovalService, MechanicApprovalService>();
         services.AddScoped<ICategoryAdminService, CategoryAdminService>();
@@ -56,6 +74,11 @@ public static class DependencyInjection
         services.AddScoped<IUserProfileFactory, MechanicProfileFactory>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAccountService, AccountService>();
+
+        // UC-01: rol paneli fabrika aileleri (PAT-01.2). Yeni rol = yeni fabrika + bir kayıt satırı.
+        services.AddScoped<IDashboardFactory, CustomerDashboardFactory>();
+        services.AddScoped<IDashboardFactory, MechanicDashboardFactory>();
+        services.AddScoped<IDashboardFactory, AdminDashboardFactory>();
         services.AddScoped<ICatalogService, CatalogService>();
 
         // Bildirim hattı (T-9.3); handler'lar aşağıdaki taramayla gelir.

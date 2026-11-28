@@ -21,6 +21,7 @@ export const errorMessages: Record<string, string> = {
   MECHANIC_NOT_APPROVED: 'Hesabınız henüz onaylanmadı.',
   MECHANIC_SPECIALTY_REQUIRED: 'En az bir uzmanlık seçilmelidir.',
   INVALID_LOCATION: 'Konum koordinatları geçersiz.',
+  PROFILE_NOT_FOUND: 'Bu rol için profil bulunamadı.',
   // Usta onayı (YA-01)
   MECHANIC_NOT_FOUND: 'Usta bulunamadı.',
   MECHANIC_INVALID_STATUS: 'Usta bu işlem için uygun durumda değil. Listeyi yenileyip tekrar deneyin.',

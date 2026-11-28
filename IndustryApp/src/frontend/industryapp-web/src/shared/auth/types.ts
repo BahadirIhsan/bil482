@@ -20,8 +20,39 @@ export interface AuthResponse {
   user: AuthUser
 }
 
+export interface CustomerProfile {
+  city: string
+  district: string | null
+}
+
+export interface MechanicProfile {
+  workshopName: string
+  taxNumber: string
+  city: string
+  district: string
+  address: string
+  latitude: number
+  longitude: number
+  specialtyCategoryIds: number[]
+  dailyCapacity: number
+  isAvailable: boolean
+  approvalStatus: MechanicStatus
+  rejectionReason: string | null
+}
+
+export interface Consent {
+  code: string
+  title: string
+  version: string
+  acceptedAt: string
+}
+
+/** GET /api/account/me (endpoint 6). v1.0: rolün profil alanları ve sözleşme onay geçmişi. */
 export interface Me extends AuthUser {
   phone: string
+  customer: CustomerProfile | null
+  mechanic: MechanicProfile | null
+  consents: Consent[] | null
 }
 
 export const roleLabels: Record<Role, string> = {

@@ -53,3 +53,56 @@ export const offerKeys = {
   all: (reportId: string) => ['reports', reportId, 'offers'] as const,
   list: (reportId: string, sort: OfferSortKey) => ['reports', reportId, 'offers', sort] as const,
 }
+
+// UC-03 · Ustanın kendi teklifleri (endpoint 23–26, 28). Başka ustaların teklifleri bu tiplerle hiçbir zaman gelmez (K-06).
+
+/** Ustanın teklifi (POST/PUT /api/offers yanıtı, GET /api/mechanic/jobs/{id}/my-offer). */
+export interface MyOffer {
+  id: string
+  reportId: string
+  totalPrice: number
+  currency: string
+  estimatedDays: number
+  note: string | null
+  status: OfferStatus
+  createdAt: string
+  updatedAt: string | null
+  priceItems: OfferPriceLine[]
+}
+
+export interface PriceItemInput {
+  itemType: PriceItemType
+  description: string | null
+  amount: number
+}
+
+/** POST /api/offers gövdesi; güncellemede (PUT) reportId gönderilmez. */
+export interface SubmitOfferRequest {
+  reportId: string
+  estimatedDays: number
+  note: string | null
+  priceItems: PriceItemInput[]
+}
+
+export type UpdateOfferRequest = Omit<SubmitOfferRequest, 'reportId'>
+
+/** "Tekliflerim" satırı (endpoint 26). */
+export interface MyOfferListItem {
+  id: string
+  reportId: string
+  city: string
+  district: string | null
+  totalPrice: number
+  currency: string
+  estimatedDays: number
+  status: OfferStatus
+  reportStatus: string
+  createdAt: string
+  updatedAt: string | null
+}
+
+/** Ustanın teklif listesi sorguları; teklif verilince, güncellenince veya geri çekilince yenilenir. */
+export const myOfferKeys = {
+  all: ['offers', 'mine'] as const,
+  list: (status: OfferStatus | 'All', page: number) => ['offers', 'mine', status, page] as const,
+}

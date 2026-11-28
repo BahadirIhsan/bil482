@@ -72,7 +72,13 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddSingleton<ITokenService, JwtTokenService>();
 
-        // Singleton'lar DI ile tek örnek; statik Instance alanı yok (PAT-X.2).
+        // [ALL][PAT-X.2] Singleton (DI container)
+        // Niyet   : Saat, olay kuyruğu, dosya deposu, görsel hattı ve dayanıklılık hattından uygulama boyunca tek örnek.
+        // Neden   : Klasik statik Instance alanı test edilemez ve gizli bağımlılık yaratır; devre kesici ve olay kuyruğu
+        //           her istekte yeniden oluşturulursa durumları (açık devre, bekleyen olaylar) kaybolur.
+        // Kazanım : Tek örnek ömrünü DI belirler; testler aynı arayüzün sahte sürümünü verir.
+        // Metrik  : Kodda statik Instance alanı 0; devre durumu çağrılar arasında korunur
+        //           (ResilientChannel_OpensCircuitAfterFailures, TC-03.5.1).
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddSingleton<InProcessEventDispatcher>();
         services.AddSingleton<IEventDispatcher>(sp => sp.GetRequiredService<InProcessEventDispatcher>());

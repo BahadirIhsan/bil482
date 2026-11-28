@@ -61,6 +61,29 @@ public sealed class AuthServiceTests
             factories, _legal, _consents, _identity, _tokens, _refreshTokens, _ctx.UnitOfWork, _ctx.CurrentUser, _ctx.Clock);
     }
 
+    /// <summary>
+    /// TC-01.1.1 · PAT-01.1 Factory Method: aynı RegisterAsync akışı her rol için o rolün fabrikasını seçer; müşteri
+    /// kaydı yalnızca müşteri profili, usta kaydı yalnızca usta profili üretir ve rolün sözleşmeleri istenir.
+    /// </summary>
+    [Fact]
+    public async Task Register_EachRole_UsesItsOwnProfileFactory()
+    {
+        var customer = await _service.RegisterAsync(Customer(accepted: [1, 2]), CancellationToken.None);
+
+        customer.Value.Role.Should().Be(RoleNames.Customer);
+        await _customers.Received(1).AddAsync(Arg.Any<CustomerProfile>(), Arg.Any<CancellationToken>());
+        await _mechanics.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+
+        _customers.ClearReceivedCalls();
+        var mechanic = await _service.RegisterAsync(Mechanic(accepted: [1, 3], specialties: [10]), CancellationToken.None);
+
+        mechanic.Value.Role.Should().Be(RoleNames.Mechanic);
+        await _mechanics.Received(1).AddAsync(Arg.Any<MechanicProfile>(), Arg.Any<CancellationToken>());
+        await _customers.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        await _legal.Received().GetCurrentByCodesAsync(
+            Arg.Is<IReadOnlyCollection<string>>(c => c.Contains("MECHANIC_SERVICE_AGREEMENT")), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Register_Customer_CreatesCustomerProfile()
     {

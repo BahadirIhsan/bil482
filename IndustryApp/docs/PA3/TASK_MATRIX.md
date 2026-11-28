@@ -46,11 +46,11 @@ Ortak: her üye kendi desen sınıflarına yorum şablonunu (Niyet, Neden, Kazan
 
 ## 2. Testler
 
-Ayrıntılı sonuçlar `docs/PA3/TestReport.xlsx` içindedir. 29/11/2026 itibarıyla `dotnet test`: 160 birim, 13 entegrasyon testi, hepsi geçiyor.
+Ayrıntılı sonuçlar `docs/PA3/TestReport.xlsx` içindedir. 29/11/2026 itibarıyla `dotnet test`: 172 birim, 13 entegrasyon testi, hepsi geçiyor. Satır kapsamı: Domain %89,4, Application %78,1 (hedef %70), desen sınıfları %91,4 (hedef %90).
 
 | Kod | Test | Konum | Yazan |
 |-----|------|-------|-------|
-| TC-01.1.1, TC-01.2.1 | Kayıt fabrikası ve zorunlu sözleşme (PA2) | `UnitTests/Application/Accounts/AuthServiceTests.cs` | Bahadır İhsan Herdem |
+| TC-01.1.1, TC-01.2.1 | Kayıt fabrikası (`Register_EachRole_UsesItsOwnProfileFactory`) ve zorunlu sözleşme | `UnitTests/Application/Accounts/AuthServiceTests.cs` | Bahadır İhsan Herdem |
 | TC-01.3.1 | `PendingMechanic_CannotSubmitOffer` | `IntegrationTests/Uc01/MechanicApprovalIntegrationTests.cs` | Doğukan Yıldırım |
 | TC-01.3.2 | `Approve_PendingMechanic_RaisesMechanicApprovedEvent` | `UnitTests/Application/Admin/MechanicApprovalServiceTests.cs` | Doğukan Yıldırım |
 | TC-01.4.1 | `DashboardFactory_EachRole_ReturnsOwnFamily` | `UnitTests/Application/Accounts/DashboardFactoryTests.cs` | Bahadır İhsan Herdem |
@@ -65,11 +65,11 @@ Ayrıntılı sonuçlar `docs/PA3/TestReport.xlsx` içindedir. 29/11/2026 itibar�
 | TC-03.4.1 | `MechanicJobDetail_NeverContainsOtherOffers` | `IntegrationTests/Uc03/MechanicJobIntegrationTests.cs` | Doğukan Yıldırım |
 | TC-03.5.1 | `ResilientChannel_OpensCircuitAfterFailures` | `UnitTests/Infrastructure/ResilientNotificationChannelTests.cs` | Bahadır İhsan Herdem |
 | TC-04.1.1 – TC-04.4.2 | PA2 testleri (State, Command, Proxy, sıralama, eşzamanlılık) | PA2'deki konumlar | PA2'deki gibi |
-| – | Eşleştirme gerçek PostgreSQL üzerinde (CITY sorgusu + zincir + `report_matches` + olay + usta paneli), NEW_JOB handler'ı, profil düzenleme, log maskeleme | `IntegrationTests/Uc03/MatchingIntegrationTests.cs`, `UnitTests/Application/{Matching,Accounts}/`, `UnitTests/Infrastructure/PhoneMaskingEnricherTests.cs` | Bahadır İhsan Herdem |
+| – | Eşleştirme gerçek PostgreSQL üzerinde (CITY sorgusu + zincir + `report_matches` + olay + usta paneli), NEW_JOB handler'ı, profil düzenleme, log maskeleme, sahte SMTP sunucusuyla e-posta kanalı, durum makinesinin tüm geçiş tablosu | `IntegrationTests/Uc03/MatchingIntegrationTests.cs`, `UnitTests/Application/{Matching,Accounts}/`, `UnitTests/Infrastructure/{PhoneMaskingEnricher,SmtpEmailChannel}Tests.cs`, `UnitTests/Domain/ReportStateTransitionTests.cs` | Bahadır İhsan Herdem |
 | – | Teklif, iş, admin servis testleri | `UnitTests/Application/{Offers,Reports,Admin}/` | Doğukan Yıldırım |
 | – | Katalog, fotoğraf, rapor, süre dolumu, temizlik işi testleri; Testcontainers fikstürü | `UnitTests/`, `IntegrationTests/Infrastructure/` | Ömer Efe Öztürk |
 
-Uçtan uca senaryolar (SDD 14.3): E2E-02, 04, 05, 08 Ömer Efe Öztürk; E2E-01, 03, 10 Doğukan Yıldırım; E2E-06, 07, 09 Bahadır İhsan Herdem. Test raporu Doğukan Yıldırım tarafından derlenir; her üye koştuğu satırı doldurur.
+Uçtan uca senaryolar (SDD 14.3) planda E2E-02, 04, 05, 08 Ömer Efe Öztürk'e; E2E-01, 03, 10 Doğukan Yıldırım'a; E2E-06, 07, 09 Bahadır İhsan Herdem'e atanmıştı. 29/11/2026'da on senaryonun tamamı ve Docker gerektiren entegrasyon testleri Bahadır İhsan Herdem tarafından üretim yığını yerelde (Caddy HTTPS + API + PostgreSQL) kurularak koşuldu; test raporunda "Yürüten" koşan kişiyi, Notlar testi yazanı gösterir. Test raporunun şablonunu ve özet sayfasını Doğukan Yıldırım hazırladı. Gerçek sunucuya alındıktan sonra senaryolar demo öncesi iki tarayıcı ve bir telefonla tekrar koşulur.
 
 ## 3. Dokümanlar
 
@@ -93,7 +93,8 @@ Repo dosyaları:
 
 | İş | Sorumlu |
 |----|---------|
-| `docs/PA3/TestReport.xlsx` (şablon, özet sayfası, derleme) | Doğukan Yıldırım |
+| `docs/PA3/TestReport.xlsx` (şablon, özet sayfası) | Doğukan Yıldırım |
+| `docs/PA3/TestReport.xlsx` (otomatik testlerin ve E2E senaryolarının koşumu, sonuçlar), SDD Ek A | Bahadır İhsan Herdem |
 | `IndustryApp/README.md` (v1.0 kurulum, Mailpit, ekrandan uçtan uca deneme), `docs/PA3/TASK_MATRIX.md`, kök `README.md` | Bahadır İhsan Herdem |
 | `deploy/` betikleri ve üretim kurulum adımları | Ömer Efe Öztürk |
 

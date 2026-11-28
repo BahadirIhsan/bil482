@@ -116,6 +116,30 @@ dotnet ef migrations script -p IndustryApp.Infrastructure -s IndustryApp.WebApi 
 
 Üretimde uygulama açılırken migration yapılmaz. Dağıtım adımında migrations bundle çalıştırılır (Faz 4).
 
+## Üretime dağıtım
+
+Tek Linux sunucu (Ubuntu LTS, 2 vCPU / 4 GB), üç konteyner: `web` (Caddy 2 + derlenmiş SPA, otomatik HTTPS), `api` (.NET 8, migration bundle `efbundle` imajın içinde), `db` (PostgreSQL 16, dışarı açılmaz). Ayrıntı ve gerekçeler: SDD bölüm 15. Aşağıdaki adımlar 29/11/2026'da `DOMAIN=localhost` ile yerelde baştan sona denendi; sağlık kontrolü, HTTPS, HSTS ve E2E-01 – E2E-10 bu yığında geçti.
+
+1. Sunucuya Docker ve Compose eklentisini kurun; `ufw` ile yalnızca 22, 80 ve 443'ü açın. Alan adının A kaydını sunucu IP'sine yönlendirin.
+2. Repoyu klonlayın, `deploy/.env.example` dosyasını `IndustryApp/.env` olarak kopyalayıp doldurun (`DOMAIN`, `DB_PASSWORD`, `JWT_SIGNING_KEY` için `openssl rand -base64 64 | tr -d '\n'`, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`). `.env` repoya girmez.
+3. Veritabanı, şema ve referans veri:
+
+```bash
+cd IndustryApp
+docker compose up -d db
+docker compose build api web
+docker compose run --rm --entrypoint ./efbundle api --connection "Host=db;Database=industryapp;Username=industryapp;Password=<DB_PASSWORD>"
+docker compose exec -T db psql -U industryapp -d industryapp < database/reference-data.sql
+```
+
+4. Uygulama: `docker compose up -d api web`. `https://<alan-adı>/health` `Healthy` dönmeli; Caddy sertifikayı Let's Encrypt'ten kendisi alır.
+5. İlk admin: uygulamadan müşteri olarak kaydolun, `database/admin-bootstrap.sql` içindeki e-postayı düzenleyip çalıştırın, çıkış yapıp tekrar girin.
+6. Sözleşme metinlerinin gerçek içeriğini `legal_documents.body` alanlarına girin.
+7. Gece yedeği: `deploy/backup.sh` dosyasını cron ile her gece 03:00'te çalıştırın; yayına almadan önce bir yedeği `deploy/restore-check.sh` ile ayrı veritabanına geri yükleyerek deneyin.
+8. Güncelleme: `git pull` → yeni migration varsa 3. adımdaki `efbundle` komutu → `docker compose up -d --build api web`.
+
+Üretimde kayıt/giriş sınırı dakikada 3/5, fotoğraf yükleme kullanıcı başına dakikada 30'dur; `X-Forwarded-For` başlığına yalnızca Docker ağından (`ForwardedHeaders:KnownNetworks`) güvenilir. SMTP erişilemezse uygulama içi bildirimler sürer, e-postalar `notification_deliveries` tablosunda `Failed` / `CircuitOpen` olarak görünür ve yönetim panelindeki "Başarısız bildirim" kartı artar.
+
 ## Klasör yapısı
 
 ```

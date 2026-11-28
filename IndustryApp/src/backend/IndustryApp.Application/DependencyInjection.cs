@@ -2,6 +2,7 @@ using FluentValidation;
 using IndustryApp.Application.Abstractions;
 using IndustryApp.Application.Accounts;
 using IndustryApp.Application.Accounts.Factories;
+using IndustryApp.Application.Admin;
 using IndustryApp.Application.Catalog;
 using IndustryApp.Application.Contacts;
 using IndustryApp.Application.Notifications;
@@ -9,6 +10,8 @@ using IndustryApp.Application.Offers;
 using IndustryApp.Application.Offers.Commands;
 using IndustryApp.Application.Offers.Sorting;
 using IndustryApp.Application.Reports;
+using IndustryApp.Application.Reports.Expiration;
+using IndustryApp.Application.Reports.Photos;
 using IndustryApp.Application.Selection;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,6 +27,11 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<IUnitOfWork>(includeInternalTypes: true);
 
+        // UC-02: rapor oluşturma (Builder), fotoğraf yükleme ve süre dolumu; katalog önbelleği.
+        services.AddMemoryCache();
+        services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<IReportExpirationService, ReportExpirationService>();
+
         // UC-04: seçim (Command + State), iletişim (Proxy), rapor detayı / tamamlama / iptal.
         services.AddScoped<IReportCommandFactory, ReportCommandFactory>();
         services.AddScoped<IOfferSelectionService, OfferSelectionService>();
@@ -35,6 +43,13 @@ public static class DependencyInjection
         services.AddScoped<IOfferSortStrategy, FastestCompletionSort>();
         services.AddScoped<IOfferSortStrategy, NewestFirstSort>();
         services.AddScoped<IOfferService, OfferService>();
+
+        // UC-03: ustanın iş listesi, iş detayı ve müsaitlik (endpoint 10, 21, 22).
+        services.AddScoped<IMechanicJobService, MechanicJobService>();
+
+        // YA-01: usta onayı ve hasar kategorisi yönetimi (endpoint 37–41).
+        services.AddScoped<IMechanicApprovalService, MechanicApprovalService>();
+        services.AddScoped<ICategoryAdminService, CategoryAdminService>();
 
         // UC-01: kayıt fabrikaları (PAT-01.1), kimlik, hesap ve kayıt formu katalogları.
         services.AddScoped<IUserProfileFactory, CustomerProfileFactory>();

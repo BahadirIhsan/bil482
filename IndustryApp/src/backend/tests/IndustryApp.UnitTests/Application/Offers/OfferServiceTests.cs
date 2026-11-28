@@ -21,7 +21,13 @@ public sealed class OfferServiceTests
         _offers.ListForReportAsync(Arg.Any<Guid>(), Arg.Any<IOfferSortStrategy>(), Arg.Any<CancellationToken>())
             .Returns(Array.Empty<OfferListItemResponse>());
         _service = new OfferService(
-            _ctx.Reports, _offers, [new PriceAscendingSort(), new FastestCompletionSort(), new NewestFirstSort()], _ctx.CurrentUser);
+            _ctx.Reports,
+            _offers,
+            Substitute.For<IReportMatchRepository>(),
+            [new PriceAscendingSort(), new FastestCompletionSort(), new NewestFirstSort()],
+            _ctx.UnitOfWork,
+            _ctx.CurrentUser,
+            _ctx.Clock);
     }
 
     [Fact]

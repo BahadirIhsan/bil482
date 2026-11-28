@@ -45,6 +45,7 @@ public static class Errors
         public static readonly Error NotAvailable = Error.Conflict(ErrorCodes.OfferNotAvailable, "Teklif seçilebilir durumda değil.");
         public static readonly Error UndoWindowExpired = Error.Conflict(ErrorCodes.UndoWindowExpired, "Seçimi geri alma süresi doldu.");
         public static readonly Error OfferIdRequired = Error.Validation(ErrorCodes.ValidationFailed, "Seçilecek teklif belirtilmelidir.");
+        public static readonly Error ReportNotOpen = Error.Conflict(ErrorCodes.ReportInvalidState, "Rapor artık teklif kabul etmiyor.");
     }
 
     public static class Selection

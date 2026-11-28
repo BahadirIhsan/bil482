@@ -59,6 +59,12 @@ public static class Errors
         public static readonly Error NotFound = Error.NotFound(ErrorCodes.ContactNotFound, "İletişim bilgisi bulunamadı.");
     }
 
+    public static class Admin
+    {
+        public static readonly Error MechanicNotFound = Error.NotFound(ErrorCodes.MechanicNotFound, "Usta bulunamadı.");
+        public static readonly Error CategoryNotFound = Error.NotFound(ErrorCodes.CategoryNotFound, "Kategori bulunamadı.");
+    }
+
     public static class Notifications
     {
         public static readonly Error NotFound = Error.NotFound(ErrorCodes.NotificationNotFound, "Bildirim bulunamadı.");

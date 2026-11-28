@@ -43,6 +43,9 @@ public static class DependencyInjection
         services.AddScoped<IOfferSortStrategy, NewestFirstSort>();
         services.AddScoped<IOfferService, OfferService>();
 
+        // UC-03: ustanın iş listesi, iş detayı ve müsaitlik (endpoint 10, 21, 22).
+        services.AddScoped<IMechanicJobService, MechanicJobService>();
+
         // UC-01: kayıt fabrikaları (PAT-01.1), kimlik, hesap ve kayıt formu katalogları.
         services.AddScoped<IUserProfileFactory, CustomerProfileFactory>();
         services.AddScoped<IUserProfileFactory, MechanicProfileFactory>();

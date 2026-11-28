@@ -45,6 +45,7 @@ public static class Errors
         public static readonly Error NotAvailable = Error.Conflict(ErrorCodes.OfferNotAvailable, "Teklif seçilebilir durumda değil.");
         public static readonly Error UndoWindowExpired = Error.Conflict(ErrorCodes.UndoWindowExpired, "Seçimi geri alma süresi doldu.");
         public static readonly Error OfferIdRequired = Error.Validation(ErrorCodes.ValidationFailed, "Seçilecek teklif belirtilmelidir.");
+        public static readonly Error ReportNotOpen = Error.Conflict(ErrorCodes.ReportInvalidState, "Rapor artık teklif kabul etmiyor.");
     }
 
     public static class Selection
@@ -56,6 +57,12 @@ public static class Errors
     public static class Contacts
     {
         public static readonly Error NotFound = Error.NotFound(ErrorCodes.ContactNotFound, "İletişim bilgisi bulunamadı.");
+    }
+
+    public static class Admin
+    {
+        public static readonly Error MechanicNotFound = Error.NotFound(ErrorCodes.MechanicNotFound, "Usta bulunamadı.");
+        public static readonly Error CategoryNotFound = Error.NotFound(ErrorCodes.CategoryNotFound, "Kategori bulunamadı.");
     }
 
     public static class Notifications

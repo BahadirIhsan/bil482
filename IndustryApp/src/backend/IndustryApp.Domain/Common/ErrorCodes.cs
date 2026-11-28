@@ -27,10 +27,12 @@ public static class ErrorCodes
     public const string InvalidLocation = "INVALID_LOCATION";
     public const string InvalidSpecialty = "INVALID_SPECIALTY";
     public const string AccountLocked = "ACCOUNT_LOCKED";
+    public const string MechanicNotFound = "MECHANIC_NOT_FOUND";
 
     // Katalog
     public const string CategoryMaxDepth = "CATEGORY_MAX_DEPTH";
     public const string CategoryInactive = "CATEGORY_INACTIVE";
+    public const string CategoryNotFound = "CATEGORY_NOT_FOUND";
 
     // Raporlar (UC-02)
     public const string ReportNotFound = "REPORT_NOT_FOUND";

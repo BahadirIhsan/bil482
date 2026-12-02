@@ -124,6 +124,7 @@ public sealed class AuthServiceTests
         await _identity.DidNotReceiveWithAnyArgs().CreateUserAsync(default!, default);
     }
 
+    /// <summary>TC-01.2.1 · FR-01.2: rolün zorunlu sözleşmelerinden biri onaylanmadan kayıt CONSENT_REQUIRED döner.</summary>
     [Fact]
     public async Task Register_MissingRequiredConsent_ReturnsConsentRequired()
     {

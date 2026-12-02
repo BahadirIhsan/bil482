@@ -40,7 +40,7 @@ PA3'te kalan üç use case (UC-01'in kalanı, UC-02, UC-03) ve destekleyici akı
 | K16 | `OfferService` teklif verme, güncelleme, geri çekme, listeleme (fiyat Decorator zinciri `PriceChain`); `OffersController` (endpoint 23–26, 28) | `Application/Offers/`, `WebApi/Controllers/` | PAT-03.4 Decorator · FR-03.3, alt. akış 6a, 7a, 7b | Doğukan Yıldırım | Bahadır İhsan Herdem |
 | K17 | Usta iş listesi ve detayı, müsaitlik (endpoint 10, 21, 22), `MechanicJobsController`; teklif bildirim ve anlık güncelleme handler'ları | `Application/Reports/`, `WebApi/Controllers/MechanicJobsController.cs`, `Application/Notifications/Handlers/` | FR-03.4, K-06, PAT-03.1 | Doğukan Yıldırım | Bahadır İhsan Herdem |
 | K18 | `JobsView` (NEW_JOB pop-up), `JobDetailView` (`PhotoGallery` yeniden kullanıldı), `OfferForm`, `MyOffersView`, `AvailabilityToggle` | `modules/mechanicJobs/`, `modules/offers/` | FR-03.3, FR-03.4 | Doğukan Yıldırım | Ömer Efe Öztürk |
-| K19 | YA-01: `MechanicApprovalService`, `CategoryAdminService` (önbellek temizleme), `AdminMechanicsController`, `AdminCategoriesController` (endpoint 37–41 ve 42: pasifleri de içeren ağaç), admin ekranları | `Application/Admin/`, `WebApi/Controllers/Admin*`, `modules/admin/` | PAT-03.1, PAT-02.2 · FR-01.3, FR-02.2 | Doğukan Yıldırım | Ömer Efe Öztürk |
+| K19 | YA-01: `MechanicApprovalService`, `CategoryAdminService` (önbellek temizleme), `AdminMechanicsController`, `AdminCategoriesController` (endpoint 37–41; 40'taki `GET` pasifleri de içeren ağacı döner), admin ekranları | `Application/Admin/`, `WebApi/Controllers/Admin*`, `modules/admin/` | PAT-03.1, PAT-02.2 · FR-01.3, FR-02.2 | Doğukan Yıldırım | Ömer Efe Öztürk |
 
 Ortak: her üye kendi desen sınıflarına yorum şablonunu (Niyet, Neden, Kazanım, Metrik) ekledi; desen sınıfları `// [UC-0n][PAT-0n.m]` ile işaretlidir.
 
@@ -97,6 +97,7 @@ Repo dosyaları:
 | `docs/PA3/TestReport.xlsx` (otomatik testlerin ve E2E senaryolarının koşumu, sonuçlar), SDD Ek A | Bahadır İhsan Herdem |
 | `IndustryApp/README.md` (v1.0 kurulum, Mailpit, ekrandan uçtan uca deneme), `docs/PA3/TASK_MATRIX.md`, kök `README.md` | Bahadır İhsan Herdem |
 | `deploy/` betikleri ve üretim kurulum adımları | Ömer Efe Öztürk |
+| Son kontrol (02/12/2026): kod–SDD karşılaştırması, testlerin yeniden koşumu, SDD 8.1 yazım hatası (Kazanım), SDD Ek A güncellemesi (A.1'e üç satır, A.3), TC-01.2.1 kod etiketi | Ömer Efe Öztürk |
 
 ## 4. Önceki fazlardan gelen parçalar
 
